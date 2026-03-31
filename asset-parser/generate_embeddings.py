@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate 150-dimensional FastText embeddings for the top Spanish words."""
+"""Generate FastText embeddings for the top Spanish words."""
 
 import json
 import shutil
@@ -11,7 +11,6 @@ INPUT_FILE = "top_spanish_words.json"
 OUTPUT_FILE = "embeddings.json"
 EXPO_ASSETS_DIR = Path(__file__).resolve().parent.parent / "expo-app" / "assets"
 TARGET_DIM = 150
-
 
 def main():
     with open(INPUT_FILE, "r", encoding="utf-8") as f:

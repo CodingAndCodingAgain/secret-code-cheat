@@ -8,7 +8,7 @@ import urllib.request
 
 SOURCE_URL = "https://openslr.trmal.net/resources/21/es_wordlist.json.tgz"
 OUTPUT_FILE = "top_spanish_words.json"
-TOP_N = 70_000
+TOP_N = 100_000
 
 
 def download_and_extract() -> dict[str, int]:
