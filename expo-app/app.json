@@ -25,6 +25,17 @@
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "extra": {
+      "embeddings": "./assets/embeddings.json"
+    },
+    "plugins": [
+      [
+        "expo-asset",
+        {
+          "assets": ["./assets/embeddings.json"]
+        }
+      ]
+    ]
   }
 }
