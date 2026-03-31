@@ -25,7 +25,7 @@ export function cosineSimilarity(a: number[], b: number[]): number {
 export function groupWords(
   words: string[],
   embeddings: Embeddings,
-  threshold = 0.3
+  threshold = 0.6
 ): string[][] {
   const groups: string[][] = [];
 
