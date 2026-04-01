@@ -27,13 +27,22 @@
       "favicon": "./assets/favicon.png"
     },
     "extra": {
-      "embeddings": "./assets/embeddings.json"
+      "embeddings": [
+      "./assets/embeddings_0.json",
+      "./assets/embeddings_1.json",
+      "./assets/embeddings_2.json"
+    ]
     },
     "plugins": [
       [
         "expo-asset",
         {
-          "assets": ["./assets/embeddings.json", "./assets/hypernyms.json"]
+          "assets": [
+            "./assets/embeddings_0.json",
+            "./assets/embeddings_1.json",
+            "./assets/embeddings_2.json",
+            "./assets/hypernyms.json"
+          ]
         }
       ]
     ]

@@ -41,5 +41,5 @@ yarn-error.*
 /android
 
 # generated assets
-assets/embeddings.json
+assets/embeddings_*.json
 assets/hypernyms.json
