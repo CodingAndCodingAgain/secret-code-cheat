@@ -1,14 +1,76 @@
 import { StatusBar } from "expo-status-bar";
-import { useState, useRef, useCallback } from "react";
+import { useState, useRef, useCallback, useMemo } from "react";
 import {
   StyleSheet,
   Text,
   View,
   TextInput,
-  TouchableOpacity,
+  Pressable,
   ScrollView,
   ActivityIndicator,
+  Animated,
+  type ViewStyle,
+  type StyleProp,
 } from "react-native";
+
+function HoverButton({
+  onPress,
+  style,
+  disabled,
+  children,
+}: {
+  onPress: () => void;
+  style?: StyleProp<ViewStyle>;
+  disabled?: boolean;
+  children: React.ReactNode;
+}) {
+  const brightness = useMemo(() => new Animated.Value(0), []);
+
+  const handleHoverIn = useCallback(() => {
+    Animated.timing(brightness, { toValue: 1, duration: 150, useNativeDriver: false }).start();
+  }, [brightness]);
+
+  const handleHoverOut = useCallback(() => {
+    Animated.timing(brightness, { toValue: 0, duration: 150, useNativeDriver: false }).start();
+  }, [brightness]);
+
+  const handlePressIn = useCallback(() => {
+    Animated.timing(brightness, { toValue: 0.6, duration: 80, useNativeDriver: false }).start();
+  }, [brightness]);
+
+  const handlePressOut = useCallback(() => {
+    Animated.timing(brightness, { toValue: 0, duration: 150, useNativeDriver: false }).start();
+  }, [brightness]);
+
+  const overlayOpacity = brightness.interpolate({
+    inputRange: [0, 1],
+    outputRange: [0, 0.15],
+  });
+
+  return (
+    <Pressable
+      onPress={onPress}
+      onHoverIn={handleHoverIn}
+      onHoverOut={handleHoverOut}
+      onPressIn={handlePressIn}
+      onPressOut={handlePressOut}
+      disabled={disabled}
+      style={{ alignSelf: "stretch" }}
+    >
+      <View style={[style, { flex: 1, overflow: "hidden" }]}>
+        {children}
+        <Animated.View
+          pointerEvents="none"
+          style={{
+            ...StyleSheet.absoluteFillObject,
+            backgroundColor: "#fff",
+            opacity: overlayOpacity,
+          }}
+        />
+      </View>
+    </Pressable>
+  );
+}
 import {
   loadCulturalRelations,
   type CulturalRelations,
@@ -76,14 +138,14 @@ export default function App() {
       const culturalRelations = culturalRelationsRef.current;
 
       if (words.length === 0) {
-        setError("Please add at least one word.");
+        setError("Añade al menos una palabra.");
         setLoading(false);
         return;
       }
 
       const missing = words.filter((w) => !embeddings[w]);
       if (missing.length > 0) {
-        setError(`Words not found in embeddings: ${missing.join(", ")}`);
+        setError(`Palabras no encontradas: ${missing.join(", ")}`);
         setLoading(false);
         return;
       }
@@ -99,7 +161,7 @@ export default function App() {
       setResults(groupResults);
       setVisibleCounts(groupResults.map(() => 5));
     } catch (e) {
-      setError(e instanceof Error ? e.message : "An error occurred");
+      setError(e instanceof Error ? e.message : "Ha ocurrido un error");
     } finally {
       setLoading(false);
     }
@@ -115,61 +177,79 @@ export default function App() {
 
   return (
     <View style={styles.container}>
-      <StatusBar style="auto" />
-      <Text style={styles.title}>Secret Code Finder</Text>
+      <StatusBar style="light" />
+      <View style={styles.headerStripe} />
+      <View style={styles.titleContainer}>
+        <Text style={styles.titleClassified}>CLASIFICADO</Text>
+        <Text style={styles.title}>Buscador de Palabras Clave</Text>
+        <Text style={styles.titleSubtext}>NIVEL DE ACCESO: ALFA</Text>
+      </View>
+      <View style={styles.headerStripe} />
 
       <View style={styles.inputRow}>
         <TextInput
           style={styles.input}
-          placeholder="Enter a word"
+          placeholder="Introducir palabra objetivo..."
+          placeholderTextColor="#7a8fa8"
           value={input}
           onChangeText={setInput}
           onSubmitEditing={handleAdd}
           autoCapitalize="none"
           autoCorrect={false}
         />
-        <TouchableOpacity style={styles.addButton} onPress={handleAdd}>
-          <Text style={styles.addButtonText}>Add</Text>
-        </TouchableOpacity>
+        <HoverButton style={styles.addButton} onPress={handleAdd}>
+          <Text style={styles.addButtonText}>FICHAR</Text>
+        </HoverButton>
       </View>
 
       {words.length > 0 && (
         <View style={styles.wordList}>
           {words.map((word) => (
-            <TouchableOpacity
+            <HoverButton
               key={word}
               style={styles.wordChip}
               onPress={() => handleRemove(word)}
             >
               <Text style={styles.wordChipText}>{word} x</Text>
-            </TouchableOpacity>
+            </HoverButton>
           ))}
         </View>
       )}
 
-      <TouchableOpacity
+      <HoverButton
         style={styles.button}
         onPress={handleSearch}
         disabled={loading}
       >
         {loading ? (
-          <ActivityIndicator color="#fff" />
+          <View style={styles.buttonLoading}>
+            <ActivityIndicator color="#fff" size="small" />
+            <Text style={styles.buttonText}>PROCESANDO...</Text>
+          </View>
         ) : (
-          <Text style={styles.buttonText}>Search related words</Text>
+          <Text style={styles.buttonText}>INICIAR RECONOCIMIENTO</Text>
         )}
-      </TouchableOpacity>
+      </HoverButton>
 
-      {error && <Text style={styles.error}>{error}</Text>}
+      {error && (
+        <View style={styles.errorContainer}>
+          <Text style={styles.error}>ALERTA: {error}</Text>
+        </View>
+      )}
 
       <ScrollView style={styles.results}>
         {hypernymMatches.length > 0 && (
           <View style={styles.hypernymSection}>
-            <Text style={styles.sectionTitle}>Shared Hypernyms</Text>
+            <View style={styles.sectionHeader}>
+              <View style={styles.sectionStripe} />
+              <Text style={styles.sectionTitle}>Hiperónimos Compartidos</Text>
+              <View style={styles.sectionStripe} />
+            </View>
             {hypernymMatches.map((match, i) => (
               <View key={i} style={styles.hypernymCard}>
                 <Text style={styles.hypernymName}>{match.hypernym}</Text>
                 <Text style={styles.hypernymWords}>
-                  {match.words.join(", ")}
+                  Agentes implicados: {match.words.join(", ")}
                 </Text>
               </View>
             ))}
@@ -178,14 +258,20 @@ export default function App() {
 
         {culturalMatches.length > 0 && (
           <View style={styles.culturalSection}>
-            <Text style={styles.sectionTitle}>Shared Cultural Relations</Text>
+            <View style={styles.sectionHeader}>
+              <View style={styles.sectionStripe} />
+              <Text style={styles.sectionTitle}>Relaciones Culturales</Text>
+              <View style={styles.sectionStripe} />
+            </View>
             {culturalMatches.map((match, i) => (
               <View key={i} style={styles.culturalCard}>
-                <Text style={styles.culturalLevel}>
-                  Level {match.level}
-                </Text>
+                <View style={styles.culturalLevelBadge}>
+                  <Text style={styles.culturalLevel}>
+                    NIVEL {match.level}
+                  </Text>
+                </View>
                 <Text style={styles.culturalPath}>
-                  {match.path.join(" → ")}
+                  {match.path.join("  \u203A  ")}
                 </Text>
               </View>
             ))}
@@ -193,7 +279,11 @@ export default function App() {
         )}
 
         {results.length > 0 && (
-          <Text style={styles.sectionTitle}>Secret Codes</Text>
+          <View style={styles.sectionHeader}>
+            <View style={styles.sectionStripe} />
+            <Text style={styles.sectionTitle}>Palabras Relacionadas</Text>
+            <View style={styles.sectionStripe} />
+          </View>
         )}
         {results.map((group, i) => {
           const visible = visibleCounts[i] ?? 5;
@@ -202,26 +292,34 @@ export default function App() {
 
           return (
             <View key={i} style={styles.groupCard}>
-              <Text style={styles.groupLabel}>
-                Group {i + 1}: {group.words.join(", ")}
-              </Text>
-              <Text style={styles.relatedLabel}>Top related words:</Text>
-              {shownWords.map((word, j) => (
-                <Text key={j} style={styles.relatedWord}>
-                  {j + 1}. {word}
+              <View style={styles.groupHeader}>
+                <View style={styles.groupBadge}>
+                  <Text style={styles.groupBadgeText}>{i + 1}</Text>
+                </View>
+                <Text style={styles.groupLabel}>
+                  {group.words.join(", ")}
                 </Text>
+              </View>
+              <View style={styles.groupDivider} />
+              <Text style={styles.relatedLabel}>Objetivos identificados:</Text>
+              {shownWords.map((word, j) => (
+                <View key={j} style={styles.relatedWordRow}>
+                  <Text style={styles.relatedWordIndex}>{String(j + 1).padStart(2, "0")}</Text>
+                  <Text style={styles.relatedWord}>{word}</Text>
+                </View>
               ))}
               {hasMore && (
-                <TouchableOpacity
+                <HoverButton
                   style={styles.notConvincedButton}
                   onPress={() => handleNotConvinced(i)}
                 >
-                  <Text style={styles.notConvincedText}>Not convinced</Text>
-                </TouchableOpacity>
+                  <Text style={styles.notConvincedText}>DESCLASIFICAR MÁS</Text>
+                </HoverButton>
               )}
             </View>
           );
         })}
+        <View style={{ height: 40 }} />
       </ScrollView>
     </View>
   );
@@ -230,148 +328,276 @@ export default function App() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#fff",
-    paddingTop: 60,
-    paddingHorizontal: 20,
+    backgroundColor: "#121820",
+    paddingTop: 50,
+    paddingHorizontal: 16,
+  },
+  headerStripe: {
+    height: 2,
+    backgroundColor: "#e8c35a",
+    marginHorizontal: -16,
+  },
+  titleContainer: {
+    alignItems: "center",
+    paddingVertical: 14,
+  },
+  titleClassified: {
+    fontSize: 10,
+    fontWeight: "900",
+    color: "#e05555",
+    letterSpacing: 8,
+    marginBottom: 6,
   },
   title: {
-    fontSize: 24,
-    fontWeight: "bold",
+    fontSize: 22,
+    fontWeight: "300",
+    color: "#e8c35a",
+    letterSpacing: 4,
+    textTransform: "uppercase",
     textAlign: "center",
-    marginBottom: 20,
+  },
+  titleSubtext: {
+    fontSize: 9,
+    fontWeight: "600",
+    color: "#7a8fa8",
+    letterSpacing: 6,
+    marginTop: 8,
   },
   inputRow: {
     flexDirection: "row",
     marginBottom: 12,
+    marginTop: 18,
     gap: 8,
   },
   input: {
     flex: 1,
     borderWidth: 1,
-    borderColor: "#ccc",
-    borderRadius: 8,
-    padding: 12,
-    fontSize: 16,
+    borderColor: "#2a3a50",
+    borderRadius: 2,
+    padding: 14,
+    fontSize: 15,
+    backgroundColor: "#1a2535",
+    color: "#d0d8e4",
+    letterSpacing: 1,
   },
   addButton: {
-    backgroundColor: "#34C759",
-    borderRadius: 8,
-    paddingHorizontal: 16,
+    backgroundColor: "#e8c35a",
+    borderRadius: 2,
+    paddingHorizontal: 18,
     justifyContent: "center",
   },
   addButtonText: {
-    color: "#fff",
-    fontSize: 16,
-    fontWeight: "600",
+    color: "#121820",
+    fontSize: 12,
+    fontWeight: "900",
+    letterSpacing: 2,
   },
   wordList: {
     flexDirection: "row",
     flexWrap: "wrap",
     gap: 8,
-    marginBottom: 12,
+    marginBottom: 14,
   },
   wordChip: {
-    backgroundColor: "#e0e0e0",
-    borderRadius: 16,
+    backgroundColor: "#1a2535",
+    borderRadius: 2,
+    borderWidth: 1,
+    borderColor: "#e8c35a",
     paddingHorizontal: 12,
     paddingVertical: 6,
   },
   wordChipText: {
-    fontSize: 14,
+    fontSize: 13,
+    color: "#e8c35a",
+    letterSpacing: 1,
+    textTransform: "uppercase",
   },
   button: {
-    backgroundColor: "#007AFF",
-    borderRadius: 8,
-    padding: 14,
+    backgroundColor: "#d93b3b",
+    borderRadius: 2,
+    padding: 16,
     alignItems: "center",
-    marginBottom: 16,
+    marginBottom: 18,
+  },
+  buttonLoading: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 10,
   },
   buttonText: {
     color: "#fff",
-    fontSize: 16,
-    fontWeight: "600",
+    fontSize: 13,
+    fontWeight: "900",
+    letterSpacing: 3,
+  },
+  errorContainer: {
+    backgroundColor: "#2a1a1e",
+    borderWidth: 1,
+    borderColor: "#d93b3b",
+    borderRadius: 2,
+    padding: 10,
+    marginBottom: 12,
   },
   error: {
-    color: "red",
-    marginBottom: 12,
+    color: "#f07070",
     textAlign: "center",
+    fontSize: 12,
+    letterSpacing: 1,
+    textTransform: "uppercase",
   },
   results: {
     flex: 1,
   },
+  sectionHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginBottom: 12,
+    gap: 10,
+  },
+  sectionStripe: {
+    flex: 1,
+    height: 1,
+    backgroundColor: "#2a3a50",
+  },
   sectionTitle: {
-    fontSize: 18,
-    fontWeight: "bold",
-    marginBottom: 10,
+    fontSize: 11,
+    fontWeight: "700",
+    color: "#e8c35a",
+    letterSpacing: 3,
+    textTransform: "uppercase",
   },
   hypernymSection: {
-    marginBottom: 16,
+    marginBottom: 20,
   },
   hypernymCard: {
-    backgroundColor: "#e8f5e9",
-    borderRadius: 8,
-    padding: 12,
-    marginBottom: 8,
+    backgroundColor: "#1a2535",
+    borderRadius: 2,
+    padding: 14,
+    marginBottom: 6,
+    borderLeftWidth: 3,
+    borderLeftColor: "#e8c35a",
   },
   hypernymName: {
     fontSize: 16,
-    fontWeight: "bold",
+    fontWeight: "600",
     marginBottom: 4,
+    color: "#e8ecf2",
+    letterSpacing: 1,
   },
   hypernymWords: {
-    fontSize: 14,
-    color: "#555",
+    fontSize: 12,
+    color: "#7a8fa8",
+    letterSpacing: 1,
+    textTransform: "uppercase",
   },
   culturalSection: {
-    marginBottom: 16,
+    marginBottom: 20,
   },
   culturalCard: {
-    backgroundColor: "#e3f2fd",
-    borderRadius: 8,
-    padding: 12,
+    backgroundColor: "#1a2535",
+    borderRadius: 2,
+    padding: 14,
+    marginBottom: 6,
+    borderLeftWidth: 3,
+    borderLeftColor: "#4a88cc",
+  },
+  culturalLevelBadge: {
+    backgroundColor: "#253548",
+    borderRadius: 2,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    alignSelf: "flex-start",
     marginBottom: 8,
   },
   culturalLevel: {
-    fontSize: 12,
-    fontWeight: "600",
-    color: "#1565c0",
-    marginBottom: 4,
+    fontSize: 10,
+    fontWeight: "900",
+    color: "#7ab0e0",
+    letterSpacing: 2,
   },
   culturalPath: {
-    fontSize: 16,
-    fontWeight: "bold",
+    fontSize: 15,
+    fontWeight: "500",
+    color: "#c0cce0",
+    letterSpacing: 1,
   },
   groupCard: {
-    backgroundColor: "#f5f5f5",
-    borderRadius: 8,
-    padding: 14,
-    marginBottom: 12,
+    backgroundColor: "#1a2535",
+    borderRadius: 2,
+    padding: 16,
+    marginBottom: 10,
+    borderWidth: 1,
+    borderColor: "#2a3a50",
+  },
+  groupHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+  },
+  groupBadge: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: "#e8c35a",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  groupBadgeText: {
+    fontSize: 13,
+    fontWeight: "900",
+    color: "#121820",
   },
   groupLabel: {
-    fontSize: 16,
-    fontWeight: "bold",
-    marginBottom: 6,
+    fontSize: 15,
+    fontWeight: "600",
+    color: "#e8ecf2",
+    letterSpacing: 1,
+    flex: 1,
+  },
+  groupDivider: {
+    height: 1,
+    backgroundColor: "#2a3a50",
+    marginVertical: 10,
   },
   relatedLabel: {
-    fontSize: 14,
-    color: "#666",
-    marginBottom: 4,
+    fontSize: 10,
+    color: "#7a8fa8",
+    marginBottom: 8,
+    letterSpacing: 2,
+    textTransform: "uppercase",
+  },
+  relatedWordRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingVertical: 4,
+    paddingLeft: 4,
+    gap: 10,
+  },
+  relatedWordIndex: {
+    fontSize: 11,
+    color: "#5a6e85",
+    fontWeight: "600",
+    width: 22,
   },
   relatedWord: {
     fontSize: 15,
-    paddingLeft: 8,
-    paddingVertical: 2,
+    color: "#c0cce0",
+    letterSpacing: 0.5,
   },
   notConvincedButton: {
-    marginTop: 10,
-    backgroundColor: "#FF9500",
-    borderRadius: 8,
-    padding: 10,
+    marginTop: 12,
+    backgroundColor: "#121820",
+    borderRadius: 2,
+    borderWidth: 1,
+    borderColor: "#e8c35a",
+    padding: 12,
     alignItems: "center",
   },
   notConvincedText: {
-    color: "#fff",
-    fontSize: 14,
-    fontWeight: "600",
+    color: "#e8c35a",
+    fontSize: 11,
+    fontWeight: "900",
+    letterSpacing: 3,
   },
 });
