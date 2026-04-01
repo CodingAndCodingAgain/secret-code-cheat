@@ -26,13 +26,6 @@
     "web": {
       "favicon": "./assets/favicon.png"
     },
-    "extra": {
-      "embeddings": [
-      "./assets/embeddings_0.json",
-      "./assets/embeddings_1.json",
-      "./assets/embeddings_2.json"
-    ]
-    },
     "plugins": [
       [
         "expo-asset",
