@@ -33,7 +33,7 @@
       [
         "expo-asset",
         {
-          "assets": ["./assets/embeddings.json"]
+          "assets": ["./assets/embeddings.json", "./assets/hypernyms.json"]
         }
       ]
     ]

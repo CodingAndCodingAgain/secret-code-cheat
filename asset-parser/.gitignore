@@ -3,5 +3,6 @@ __pycache__/
 *.pyc
 top_spanish_words.json
 embeddings.json
+hypernyms.json
 cc.es.300.bin
 cc.es.300.bin.gz

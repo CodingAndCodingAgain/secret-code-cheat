@@ -19,9 +19,10 @@ python -m venv venv && source venv/bin/activate  # first time
 pip install -r requirements.txt                   # first time
 python main.py                                    # download + generate top_spanish_words.json
 python generate_embeddings.py                     # generate embeddings.json + copy to expo-app/assets/
+python generate_hypernyms.py                      # generate hypernyms.json + copy to expo-app/assets/
 ```
 
-Both scripts must be run in order: `main.py` produces `top_spanish_words.json`, which `generate_embeddings.py` consumes.
+`get_words.py` produces `top_spanish_words.json`, which both `generate_embeddings.py` and `generate_hypernyms.py` consume.
 
 ### expo-app (Expo / React Native)
 
@@ -41,15 +42,17 @@ The data pipeline flows in one direction:
 
 1. `asset-parser/main.py` downloads the OpenSLR Spanish word list and filters to the top 20K words.
 2. `asset-parser/generate_embeddings.py` loads a FastText model (`cc.es.300.bin`), generates 300-dim embeddings (rounded to 4 decimals), and copies the result to `expo-app/assets/embeddings.json`.
-3. The Expo app loads `embeddings.json` via `require()` at runtime (cached after first load).
+3. `asset-parser/generate_hypernyms.py` uses NLTK WordNet (Open Multilingual Wordnet for Spanish) to find hypernyms for each word and copies the result to `expo-app/assets/hypernyms.json`.
+4. The Expo app loads `embeddings.json` and `hypernyms.json` via `require()` at runtime (cached after first load).
 
 ### Expo app structure
 
 - `App.tsx` — main UI: word input, search trigger, results display with "Not convinced" pagination.
 - `src/embeddings.ts` — loads and caches the embeddings JSON.
+- `src/hypernyms.ts` — loads and caches the hypernyms JSON.
 - `src/search.ts` — cosine similarity, single-linkage word grouping, and brute-force related word search (top 200 per group, displayed 5 at a time).
 
 ### Key constraints
 
 - The embeddings JSON is bundled by Metro via `require()`. Keeping it under ~50MB (20K words × 300 dims) avoids JS engine out-of-memory crashes. Do not increase word count or dimensions without testing memory impact.
-- `embeddings.json` is gitignored in both `asset-parser/` and `expo-app/assets/`. The FastText model files (`cc.es.300.bin`, `cc.es.300.bin.gz`) are also gitignored.
+- `embeddings.json` and `hypernyms.json` are gitignored in both `asset-parser/` and `expo-app/assets/`. The FastText model files (`cc.es.300.bin`, `cc.es.300.bin.gz`) are also gitignored.

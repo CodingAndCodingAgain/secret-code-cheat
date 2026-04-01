@@ -42,3 +42,4 @@ yarn-error.*
 
 # generated assets
 assets/embeddings.json
+assets/hypernyms.json
