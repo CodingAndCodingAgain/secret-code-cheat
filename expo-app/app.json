@@ -31,9 +31,14 @@
         "expo-asset",
         {
           "assets": [
-            "./assets/embeddings_0.json",
-            "./assets/embeddings_1.json",
-            "./assets/embeddings_2.json",
+            "./assets/embeddings_0.bin",
+            "./assets/embeddings_1.bin",
+            "./assets/embeddings_2.bin",
+            "./assets/embeddings_3.bin",
+            "./assets/embeddings_4.bin",
+            "./assets/embeddings_5.bin",
+            "./assets/embeddings_6.bin",
+            "./assets/embeddings_7.bin",
             "./assets/hypernyms.json"
           ]
         }

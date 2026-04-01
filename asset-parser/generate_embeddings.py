@@ -13,13 +13,15 @@ import fasttext.util
 
 INPUT_FILE = "top_spanish_words.json"
 OUTPUT_PREFIX = "embeddings"
-EXPO_ASSETS_DIR = Path(__file__).resolve().parent.parent / "expo-app" / "assets"
+EXPO_DIR = Path(__file__).resolve().parent.parent / "expo-app"
+EXPO_ASSETS_DIR = EXPO_DIR / "assets"
+EXPO_PUBLIC_DIR = EXPO_DIR / "public"
 MAX_FILE_SIZE = 100 * 1024 * 1024  # 100 MB
 
 
 def write_chunk(chunk: dict, chunk_index: int) -> str:
     """Write a chunk to disk and return the filename."""
-    filename = f"{OUTPUT_PREFIX}_{chunk_index}.json"
+    filename = f"{OUTPUT_PREFIX}_{chunk_index}.bin"
     with open(filename, "w", encoding="utf-8") as f:
         json.dump(chunk, f, ensure_ascii=False)
     return filename
@@ -72,11 +74,13 @@ def main():
 
     print(f"\nGenerated {len(filenames)} embedding files: {', '.join(filenames)}")
 
-    # Copy all chunks to expo-app assets
+    # Copy all chunks to expo-app assets (native) and public (web)
+    EXPO_PUBLIC_DIR.mkdir(exist_ok=True)
     for filename in filenames:
-        dest = EXPO_ASSETS_DIR / filename
-        shutil.copy2(filename, dest)
-        print(f"Copied to {dest}")
+        for dest_dir in (EXPO_ASSETS_DIR, EXPO_PUBLIC_DIR):
+            dest = dest_dir / filename
+            shutil.copy2(filename, dest)
+            print(f"Copied to {dest}")
 
 
 if __name__ == "__main__":

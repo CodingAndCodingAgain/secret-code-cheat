@@ -14,7 +14,9 @@ from nltk.corpus import wordnet as wn
 
 INPUT_FILE = "top_spanish_words.json"
 OUTPUT_FILE = "hypernyms.json"
-EXPO_ASSETS_DIR = Path(__file__).resolve().parent.parent / "expo-app" / "assets"
+EXPO_DIR = Path(__file__).resolve().parent.parent / "expo-app"
+EXPO_ASSETS_DIR = EXPO_DIR / "assets"
+EXPO_PUBLIC_DIR = EXPO_DIR / "public"
 
 
 def get_hypernyms(word: str) -> list[str]:
@@ -54,10 +56,12 @@ def main():
 
     print(f"Wrote {OUTPUT_FILE}")
 
-    # Copy to expo-app assets
-    dest = EXPO_ASSETS_DIR / OUTPUT_FILE
-    shutil.copy2(OUTPUT_FILE, dest)
-    print(f"Copied to {dest}")
+    # Copy to expo-app assets (native) and public (web)
+    EXPO_PUBLIC_DIR.mkdir(exist_ok=True)
+    for dest_dir in (EXPO_ASSETS_DIR, EXPO_PUBLIC_DIR):
+        dest = dest_dir / OUTPUT_FILE
+        shutil.copy2(OUTPUT_FILE, dest)
+        print(f"Copied to {dest}")
 
 
 if __name__ == "__main__":
