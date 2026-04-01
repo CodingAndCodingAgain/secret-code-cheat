@@ -1,4 +1,5 @@
 import type { Embeddings } from "./embeddings";
+import type { Hypernyms } from "./hypernyms";
 
 function dotProduct(a: number[], b: number[]): number {
   let sum = 0;
@@ -66,6 +67,45 @@ function totalSimilarityToGroup(
     total += cosineSimilarity(embeddings[candidate], embeddings[member]);
   }
   return total;
+}
+
+export interface HypernymMatch {
+  hypernym: string;
+  words: string[];
+}
+
+/**
+ * Find hypernyms shared by two or more of the given words.
+ * Returns matches sorted by number of words sharing that hypernym (descending).
+ */
+export function findSharedHypernyms(
+  words: string[],
+  hypernyms: Hypernyms
+): HypernymMatch[] {
+  const hypernymToWords = new Map<string, string[]>();
+
+  for (const word of words) {
+    const wordHypernyms = hypernyms[word];
+    if (!wordHypernyms) continue;
+    for (const h of wordHypernyms) {
+      const existing = hypernymToWords.get(h);
+      if (existing) {
+        existing.push(word);
+      } else {
+        hypernymToWords.set(h, [word]);
+      }
+    }
+  }
+
+  const shared: HypernymMatch[] = [];
+  for (const [hypernym, matchedWords] of hypernymToWords) {
+    if (matchedWords.length >= 2) {
+      shared.push({ hypernym, words: matchedWords });
+    }
+  }
+
+  shared.sort((a, b) => b.words.length - a.words.length);
+  return shared;
 }
 
 const RESULT_POOL_SIZE = 200;

@@ -10,16 +10,25 @@ import {
   ActivityIndicator,
 } from "react-native";
 import { loadEmbeddings, type Embeddings } from "./src/embeddings";
-import { groupWords, findRelatedWords, type GroupResult } from "./src/search";
+import { loadHypernyms, type Hypernyms } from "./src/hypernyms";
+import {
+  groupWords,
+  findRelatedWords,
+  findSharedHypernyms,
+  type GroupResult,
+  type HypernymMatch,
+} from "./src/search";
 
 export default function App() {
   const [input, setInput] = useState("");
   const [words, setWords] = useState<string[]>([]);
+  const [hypernymMatches, setHypernymMatches] = useState<HypernymMatch[]>([]);
   const [results, setResults] = useState<GroupResult[]>([]);
   const [visibleCounts, setVisibleCounts] = useState<number[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const embeddingsRef = useRef<Embeddings | null>(null);
+  const hypernymsRef = useRef<Hypernyms | null>(null);
 
   const handleAdd = useCallback(() => {
     const word = input.trim().toLowerCase();
@@ -38,6 +47,7 @@ export default function App() {
 
   const handleSearch = useCallback(async () => {
     setError(null);
+    setHypernymMatches([]);
     setResults([]);
     setLoading(true);
 
@@ -45,8 +55,12 @@ export default function App() {
       if (!embeddingsRef.current) {
         embeddingsRef.current = await loadEmbeddings();
       }
+      if (!hypernymsRef.current) {
+        hypernymsRef.current = await loadHypernyms();
+      }
 
       const embeddings = embeddingsRef.current;
+      const hypernyms = hypernymsRef.current;
 
       if (words.length === 0) {
         setError("Please add at least one word.");
@@ -60,6 +74,9 @@ export default function App() {
         setLoading(false);
         return;
       }
+
+      const sharedHypernyms = findSharedHypernyms(words, hypernyms);
+      setHypernymMatches(sharedHypernyms);
 
       const groups = groupWords(words, embeddings);
       const groupResults = findRelatedWords(groups, embeddings);
@@ -129,6 +146,23 @@ export default function App() {
       {error && <Text style={styles.error}>{error}</Text>}
 
       <ScrollView style={styles.results}>
+        {hypernymMatches.length > 0 && (
+          <View style={styles.hypernymSection}>
+            <Text style={styles.sectionTitle}>Shared Hypernyms</Text>
+            {hypernymMatches.map((match, i) => (
+              <View key={i} style={styles.hypernymCard}>
+                <Text style={styles.hypernymName}>{match.hypernym}</Text>
+                <Text style={styles.hypernymWords}>
+                  {match.words.join(", ")}
+                </Text>
+              </View>
+            ))}
+          </View>
+        )}
+
+        {results.length > 0 && (
+          <Text style={styles.sectionTitle}>Secret Codes</Text>
+        )}
         {results.map((group, i) => {
           const visible = visibleCounts[i] ?? 5;
           const shownWords = group.allRelated.slice(0, visible);
@@ -232,6 +266,29 @@ const styles = StyleSheet.create({
   },
   results: {
     flex: 1,
+  },
+  sectionTitle: {
+    fontSize: 18,
+    fontWeight: "bold",
+    marginBottom: 10,
+  },
+  hypernymSection: {
+    marginBottom: 16,
+  },
+  hypernymCard: {
+    backgroundColor: "#e8f5e9",
+    borderRadius: 8,
+    padding: 12,
+    marginBottom: 8,
+  },
+  hypernymName: {
+    fontSize: 16,
+    fontWeight: "bold",
+    marginBottom: 4,
+  },
+  hypernymWords: {
+    fontSize: 14,
+    color: "#555",
   },
   groupCard: {
     backgroundColor: "#f5f5f5",
