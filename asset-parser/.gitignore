@@ -4,5 +4,7 @@ __pycache__/
 top_spanish_words.json
 embeddings*.bin
 hypernyms.json
+cultural_relations.json
+conceptnet-assertions-5.7.0.csv.gz
 cc.es.300.bin
 cc.es.300.bin.gz

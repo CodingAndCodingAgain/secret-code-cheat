@@ -9,26 +9,34 @@ import {
   ScrollView,
   ActivityIndicator,
 } from "react-native";
+import {
+  loadCulturalRelations,
+  type CulturalRelations,
+} from "./src/culturalRelations";
 import { loadEmbeddings, type Embeddings } from "./src/embeddings";
 import { loadHypernyms, type Hypernyms } from "./src/hypernyms";
 import {
   groupWords,
   findRelatedWords,
   findSharedHypernyms,
+  findSharedCulturalRelations,
   type GroupResult,
   type HypernymMatch,
+  type CulturalMatch,
 } from "./src/search";
 
 export default function App() {
   const [input, setInput] = useState("");
   const [words, setWords] = useState<string[]>([]);
   const [hypernymMatches, setHypernymMatches] = useState<HypernymMatch[]>([]);
+  const [culturalMatches, setCulturalMatches] = useState<CulturalMatch[]>([]);
   const [results, setResults] = useState<GroupResult[]>([]);
   const [visibleCounts, setVisibleCounts] = useState<number[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const embeddingsRef = useRef<Embeddings | null>(null);
   const hypernymsRef = useRef<Hypernyms | null>(null);
+  const culturalRelationsRef = useRef<CulturalRelations | null>(null);
 
   const handleAdd = useCallback(() => {
     const word = input.trim().toLowerCase();
@@ -48,6 +56,7 @@ export default function App() {
   const handleSearch = useCallback(async () => {
     setError(null);
     setHypernymMatches([]);
+    setCulturalMatches([]);
     setResults([]);
     setLoading(true);
 
@@ -58,9 +67,13 @@ export default function App() {
       if (!hypernymsRef.current) {
         hypernymsRef.current = await loadHypernyms();
       }
+      if (!culturalRelationsRef.current) {
+        culturalRelationsRef.current = await loadCulturalRelations();
+      }
 
       const embeddings = embeddingsRef.current;
       const hypernyms = hypernymsRef.current;
+      const culturalRelations = culturalRelationsRef.current;
 
       if (words.length === 0) {
         setError("Please add at least one word.");
@@ -77,6 +90,9 @@ export default function App() {
 
       const sharedHypernyms = findSharedHypernyms(words, hypernyms);
       setHypernymMatches(sharedHypernyms);
+
+      const sharedCultural = findSharedCulturalRelations(words, culturalRelations);
+      setCulturalMatches(sharedCultural);
 
       const groups = groupWords(words, embeddings);
       const groupResults = findRelatedWords(groups, embeddings);
@@ -139,7 +155,7 @@ export default function App() {
         {loading ? (
           <ActivityIndicator color="#fff" />
         ) : (
-          <Text style={styles.buttonText}>Search secret codes</Text>
+          <Text style={styles.buttonText}>Search related words</Text>
         )}
       </TouchableOpacity>
 
@@ -154,6 +170,22 @@ export default function App() {
                 <Text style={styles.hypernymName}>{match.hypernym}</Text>
                 <Text style={styles.hypernymWords}>
                   {match.words.join(", ")}
+                </Text>
+              </View>
+            ))}
+          </View>
+        )}
+
+        {culturalMatches.length > 0 && (
+          <View style={styles.culturalSection}>
+            <Text style={styles.sectionTitle}>Shared Cultural Relations</Text>
+            {culturalMatches.map((match, i) => (
+              <View key={i} style={styles.culturalCard}>
+                <Text style={styles.culturalLevel}>
+                  Level {match.level}
+                </Text>
+                <Text style={styles.culturalPath}>
+                  {match.path.join(" → ")}
                 </Text>
               </View>
             ))}
@@ -289,6 +321,25 @@ const styles = StyleSheet.create({
   hypernymWords: {
     fontSize: 14,
     color: "#555",
+  },
+  culturalSection: {
+    marginBottom: 16,
+  },
+  culturalCard: {
+    backgroundColor: "#e3f2fd",
+    borderRadius: 8,
+    padding: 12,
+    marginBottom: 8,
+  },
+  culturalLevel: {
+    fontSize: 12,
+    fontWeight: "600",
+    color: "#1565c0",
+    marginBottom: 4,
+  },
+  culturalPath: {
+    fontSize: 16,
+    fontWeight: "bold",
   },
   groupCard: {
     backgroundColor: "#f5f5f5",

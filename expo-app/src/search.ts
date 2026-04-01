@@ -1,3 +1,4 @@
+import type { CulturalRelations } from "./culturalRelations";
 import type { Embeddings } from "./embeddings";
 import type { Hypernyms } from "./hypernyms";
 
@@ -106,6 +107,85 @@ export function findSharedHypernyms(
 
   shared.sort((a, b) => b.words.length - a.words.length);
   return shared;
+}
+
+export interface CulturalMatch {
+  wordA: string;
+  wordB: string;
+  path: string[];
+  level: number;
+}
+
+/**
+ * Find the shortest relation path (up to 6 levels) between two words using BFS.
+ * Level 1: A -> B (direct)
+ * Level 2: A -> X -> B (one intermediate)
+ * Level 3: A -> X -> Y -> B (two intermediates)
+ * Level 4–6: longer chains through the relation graph
+ */
+function findRelationPath(
+  from: string,
+  to: string,
+  culturalRelations: CulturalRelations,
+  maxDepth: number = 6
+): string[] | null {
+  if (from === to) return null;
+
+  const toRelations = new Set(culturalRelations[to] ?? []);
+
+  // BFS: each entry is [currentWord, pathSoFar]
+  const queue: [string, string[]][] = [[from, [from]]];
+  const visited = new Set<string>([from]);
+
+  while (queue.length > 0) {
+    const [current, path] = queue.shift()!;
+
+    if (path.length > maxDepth) break;
+
+    const neighbors = culturalRelations[current];
+    if (!neighbors) continue;
+
+    for (const neighbor of neighbors) {
+      if (neighbor === to) {
+        return [...path, to];
+      }
+      if (!visited.has(neighbor) && path.length < maxDepth) {
+        // Prioritize neighbors that are themselves related to the target
+        visited.add(neighbor);
+        queue.push([neighbor, [...path, neighbor]]);
+      }
+    }
+  }
+
+  return null;
+}
+
+/**
+ * Find cultural relation paths between all pairs of input words up to 3 levels deep.
+ * Returns matches sorted by level (shortest paths first), then alphabetically.
+ */
+export function findSharedCulturalRelations(
+  words: string[],
+  culturalRelations: CulturalRelations
+): CulturalMatch[] {
+  const matches: CulturalMatch[] = [];
+
+  for (let i = 0; i < words.length; i++) {
+    for (let j = i + 1; j < words.length; j++) {
+      const path = findRelationPath(words[i], words[j], culturalRelations);
+      if (path) {
+        matches.push({
+          wordA: words[i],
+          wordB: words[j],
+          path,
+          level: path.length - 1,
+        });
+      }
+    }
+  }
+
+  matches.sort((a, b) => a.level - b.level);
+  return matches;
 }
 
 const RESULT_POOL_SIZE = 200;

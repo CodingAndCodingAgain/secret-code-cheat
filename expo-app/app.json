@@ -39,7 +39,8 @@
             "./assets/embeddings_5.bin",
             "./assets/embeddings_6.bin",
             "./assets/embeddings_7.bin",
-            "./assets/hypernyms.json"
+            "./assets/hypernyms.json",
+            "./assets/cultural_relations.json"
           ]
         }
       ]

@@ -20,6 +20,7 @@ pip install -r requirements.txt                   # first time
 python main.py                                    # download + generate top_spanish_words.json
 python generate_embeddings.py                     # generate embeddings_N.json chunks + copy to expo-app/assets/
 python generate_hypernyms.py                      # generate hypernyms.json + copy to expo-app/assets/
+python generate_cultural_relations.py              # download ConceptNet + generate cultural_relations.json + copy to expo-app/assets/
 ```
 
 `get_words.py` produces `top_spanish_words.json`, which both `generate_embeddings.py` and `generate_hypernyms.py` consume.
@@ -43,7 +44,8 @@ The data pipeline flows in one direction:
 1. `asset-parser/main.py` downloads the OpenSLR Spanish word list and filters to the top 300K words.
 2. `asset-parser/generate_embeddings.py` loads a FastText model (`cc.es.300.bin`), generates 300-dim embeddings (rounded to 4 decimals), splits them into multiple JSON chunks (max 100 MB each), and copies them to `expo-app/assets/embeddings_N.json`.
 3. `asset-parser/generate_hypernyms.py` uses NLTK WordNet (Open Multilingual Wordnet for Spanish) to find hypernyms for each word and copies the result to `expo-app/assets/hypernyms.json`.
-4. The Expo app loads all `embeddings_N.json` chunks and `hypernyms.json` via `require()` at runtime, merging chunks into a single in-memory object (cached after first load).
+4. `asset-parser/generate_cultural_relations.py` downloads ConceptNet 5.7 CSV, filters Spanish-only edges, and builds a bidirectional relation map copied to `expo-app/assets/cultural_relations.json`.
+5. The Expo app loads all `embeddings_N.json` chunks and `hypernyms.json` via `require()` at runtime, merging chunks into a single in-memory object (cached after first load).
 
 ### Expo app structure
 
