@@ -11,7 +11,7 @@ from nltk.corpus import wordnet as wn
 
 SOURCE_URL = "https://openslr.trmal.net/resources/21/es_wordlist.json.tgz"
 OUTPUT_FILE = "top_spanish_words.json"
-TOP_N = 20_000
+TOP_N = 50_000
 
 
 def ensure_nltk_data():

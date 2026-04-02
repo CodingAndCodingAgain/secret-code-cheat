@@ -33,9 +33,18 @@
         {
           "assets": [
             "./assets/embeddings_0.bin",
+            "./assets/embeddings_1.bin",
             "./assets/hypernyms.json",
             "./assets/cultural_relations.json"
           ]
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "largeHeap": true
+          }
         }
       ]
     ]

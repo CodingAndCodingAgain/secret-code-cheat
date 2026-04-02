@@ -7,7 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 Monorepo with two independent subprojects:
 
 - **expo-app/** — React Native (Expo, TypeScript) app that lets users input Spanish words, groups them by semantic similarity, and finds related "secret code" words using FastText embeddings.
-- **asset-parser/** — Python scripts that download the Spanish word list from OpenSLR, filter to the top 20K nouns (using NLTK WordNet), generate 300-dimensional FastText embeddings, and copy the result into expo-app's assets.
+- **asset-parser/** — Python scripts that download the Spanish word list from OpenSLR, filter to the top 50K nouns (using NLTK WordNet), generate 300-dimensional FastText embeddings, and copy the result into expo-app's assets.
 
 ## Build & Run Commands
 
@@ -45,7 +45,7 @@ The data pipeline flows in one direction:
 2. `asset-parser/generate_embeddings.py` loads a FastText model (`cc.es.300.bin`), generates 300-dim embeddings (rounded to 4 decimals), splits into chunks if needed (max 100 MB each), and copies them to `expo-app/assets/embeddings_N.bin`.
 3. `asset-parser/generate_hypernyms.py` uses NLTK WordNet (Open Multilingual Wordnet for Spanish) to find hypernyms for each word and copies the result to `expo-app/assets/hypernyms.json`.
 4. `asset-parser/generate_cultural_relations.py` downloads ConceptNet 5.7 CSV, filters Spanish-only edges, and builds a bidirectional relation map copied to `expo-app/assets/cultural_relations.json`.
-5. The Expo app loads `embeddings_0.bin` and `hypernyms.json` via `require()` at runtime (cached after first load). With 20K nouns the embeddings fit in a single file.
+5. The Expo app loads `embeddings_0.bin` and `hypernyms.json` via `require()` at runtime (cached after first load). With 50K nouns the embeddings fit in a single file.
 
 ### Expo app structure
 
@@ -56,5 +56,5 @@ The data pipeline flows in one direction:
 
 ### Key constraints
 
-- With 20K nouns the embeddings fit in a single file (`embeddings_0.bin`). If the word count grows and exceeds 100 MB, the generator will split into multiple chunks — in that case, update `src/embeddings.ts` and `app.json` to load all chunks.
+- With 50K nouns the embeddings fit in a single file (`embeddings_0.bin`). If the word count grows and exceeds 100 MB, the generator will split into multiple chunks — in that case, update `src/embeddings.ts` and `app.json` to load all chunks.
 - `embeddings_*.json`, `hypernyms.json` are gitignored in both `asset-parser/` and `expo-app/assets/`. The FastText model files (`cc.es.300.bin`, `cc.es.300.bin.gz`) are also gitignored.
