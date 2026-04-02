@@ -55,19 +55,17 @@ function HoverButton({
       onPressIn={handlePressIn}
       onPressOut={handlePressOut}
       disabled={disabled}
-      style={{ alignSelf: "stretch" }}
+      style={[style, { overflow: "hidden" }]}
     >
-      <View style={[style, { flex: 1, overflow: "hidden" }]}>
-        {children}
-        <Animated.View
-          pointerEvents="none"
-          style={{
-            ...StyleSheet.absoluteFillObject,
-            backgroundColor: "#fff",
-            opacity: overlayOpacity,
-          }}
-        />
-      </View>
+      {children}
+      <Animated.View
+        pointerEvents="none"
+        style={{
+          ...StyleSheet.absoluteFillObject,
+          backgroundColor: "#fff",
+          opacity: overlayOpacity,
+        }}
+      />
     </Pressable>
   );
 }
