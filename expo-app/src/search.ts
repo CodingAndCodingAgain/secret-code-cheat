@@ -131,29 +131,37 @@ function findRelationPath(
 ): string[] | null {
   if (from === to) return null;
 
-  const toRelations = new Set(culturalRelations[to] ?? []);
+  // BFS using index-based queue to avoid costly Array.shift()
+  const parents = new Map<string, string | null>();
+  parents.set(from, null);
 
-  // BFS: each entry is [currentWord, pathSoFar]
-  const queue: [string, string[]][] = [[from, [from]]];
-  const visited = new Set<string>([from]);
+  let head = 0;
+  const queue: { word: string; depth: number }[] = [{ word: from, depth: 0 }];
 
-  while (queue.length > 0) {
-    const [current, path] = queue.shift()!;
+  while (head < queue.length) {
+    const { word: current, depth } = queue[head++];
 
-    if (path.length > maxDepth) break;
+    if (depth >= maxDepth) continue;
 
     const neighbors = culturalRelations[current];
     if (!neighbors) continue;
 
     for (const neighbor of neighbors) {
+      if (parents.has(neighbor)) continue;
+      parents.set(neighbor, current);
+
       if (neighbor === to) {
-        return [...path, to];
+        // Reconstruct path
+        const path: string[] = [];
+        let node: string | null = to;
+        while (node !== null) {
+          path.push(node);
+          node = parents.get(node) ?? null;
+        }
+        return path.reverse();
       }
-      if (!visited.has(neighbor) && path.length < maxDepth) {
-        // Prioritize neighbors that are themselves related to the target
-        visited.add(neighbor);
-        queue.push([neighbor, [...path, neighbor]]);
-      }
+
+      queue.push({ word: neighbor, depth: depth + 1 });
     }
   }
 

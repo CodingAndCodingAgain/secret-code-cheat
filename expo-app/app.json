@@ -27,15 +27,18 @@
     "web": {
       "favicon": "./assets/favicon.png"
     },
+    "assetBundlePatterns": [
+      "assets/*.ejson"
+    ],
     "plugins": [
       [
         "expo-asset",
         {
           "assets": [
-            "./assets/embeddings_0.bin",
-            "./assets/embeddings_1.bin",
-            "./assets/hypernyms.json",
-            "./assets/cultural_relations.json"
+            "./assets/embeddings_0.ejson",
+            "./assets/embeddings_1.ejson",
+            "./assets/hypernyms.ejson",
+            "./assets/cultural_relations.ejson"
           ]
         }
       ],

@@ -10,7 +10,12 @@ echo "Using JDK: $(java -version 2>&1 | head -1)"
 
 cd "$(dirname "$0")"
 
+rm -rf android
+
 npx expo prebuild --platform android --no-install 2>/dev/null || true
+
+# Inject largeHeap into AndroidManifest (expo-build-properties doesn't apply it)
+sed -i 's/android:allowBackup="true"/android:largeHeap="true" android:allowBackup="true"/' android/app/src/main/AndroidManifest.xml
 
 cd android
 ./gradlew assembleRelease

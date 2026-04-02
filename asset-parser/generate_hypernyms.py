@@ -13,7 +13,7 @@ nltk.download("omw-1.4", quiet=True)
 from nltk.corpus import wordnet as wn
 
 INPUT_FILE = "top_spanish_words.json"
-OUTPUT_FILE = "hypernyms.json"
+OUTPUT_FILE = "hypernyms.ejson"
 EXPO_DIR = Path(__file__).resolve().parent.parent / "expo-app"
 EXPO_ASSETS_DIR = EXPO_DIR / "assets"
 EXPO_PUBLIC_DIR = EXPO_DIR / "public"

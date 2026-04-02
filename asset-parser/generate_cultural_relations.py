@@ -11,7 +11,8 @@ from pathlib import Path
 
 CONCEPTNET_URL = "https://s3.amazonaws.com/conceptnet/downloads/2019/edges/conceptnet-assertions-5.7.0.csv.gz"
 CONCEPTNET_GZ = "conceptnet-assertions-5.7.0.csv.gz"
-OUTPUT_FILE = "cultural_relations.json"
+INPUT_FILE = "top_spanish_words.json"
+OUTPUT_FILE = "cultural_relations.ejson"
 EXPO_DIR = Path(__file__).resolve().parent.parent / "expo-app"
 EXPO_ASSETS_DIR = EXPO_DIR / "assets"
 EXPO_PUBLIC_DIR = EXPO_DIR / "public"
@@ -76,9 +77,29 @@ def build_relation_map() -> dict[str, list[str]]:
     return {word: sorted(related) for word, related in sorted(relations.items())}
 
 
+def load_word_list() -> set[str]:
+    """Load the top words list to filter relations."""
+    with open(INPUT_FILE, "r", encoding="utf-8") as f:
+        words_data = json.load(f)
+    return {entry["word"] for entry in words_data}
+
+
 def main():
     download_conceptnet()
-    relation_map = build_relation_map()
+    vocab = load_word_list()
+    print(f"Loaded {len(vocab)} words from {INPUT_FILE}")
+
+    full_map = build_relation_map()
+
+    # Filter to only include words in our vocabulary
+    relation_map = {
+        word: [r for r in related if r in vocab]
+        for word, related in full_map.items()
+        if word in vocab
+    }
+    # Remove entries with no relations after filtering
+    relation_map = {w: r for w, r in relation_map.items() if r}
+    print(f"Filtered to {len(relation_map)} words with relations in vocabulary")
 
     with open(OUTPUT_FILE, "w", encoding="utf-8") as f:
         json.dump(relation_map, f, ensure_ascii=False)

@@ -1,23 +1,25 @@
 import { Platform } from "react-native";
 import { Asset } from "expo-asset";
+import { File } from "expo-file-system";
 
 export type Hypernyms = Record<string, string[]>;
 
 let cached: Hypernyms | null = null;
 
+const hypernymsAsset = require("../assets/hypernyms.ejson");
+
 export async function loadHypernyms(): Promise<Hypernyms> {
   if (cached) return cached;
 
-  let uri: string;
-
   if (Platform.OS === "web") {
-    uri = "/hypernyms.json";
+    const response = await fetch("/hypernyms.ejson");
+    cached = (await response.json()) as Hypernyms;
   } else {
-    const [asset] = await Asset.loadAsync(require("../assets/hypernyms.json"));
-    uri = asset.localUri!;
+    const [asset] = await Asset.loadAsync(hypernymsAsset);
+    const file = new File(asset.localUri!);
+    const content = await file.text();
+    cached = JSON.parse(content) as Hypernyms;
   }
 
-  const response = await fetch(uri);
-  cached = (await response.json()) as Hypernyms;
   return cached;
 }

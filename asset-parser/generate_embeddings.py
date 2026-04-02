@@ -16,12 +16,12 @@ OUTPUT_PREFIX = "embeddings"
 EXPO_DIR = Path(__file__).resolve().parent.parent / "expo-app"
 EXPO_ASSETS_DIR = EXPO_DIR / "assets"
 EXPO_PUBLIC_DIR = EXPO_DIR / "public"
-MAX_FILE_SIZE = 100 * 1024 * 1024  # 100 MB
+MAX_FILE_SIZE = 40 * 1024 * 1024  # 40 MB
 
 
 def write_chunk(chunk: dict, chunk_index: int) -> str:
     """Write a chunk to disk and return the filename."""
-    filename = f"{OUTPUT_PREFIX}_{chunk_index}.bin"
+    filename = f"{OUTPUT_PREFIX}_{chunk_index}.ejson"
     with open(filename, "w", encoding="utf-8") as f:
         json.dump(chunk, f, ensure_ascii=False)
     return filename
@@ -37,7 +37,8 @@ def main():
     # Download the Spanish FastText model (cc.es.300.bin) if not already present
     fasttext.util.download_model("es", if_exists="ignore")
     ft = fasttext.load_model("cc.es.300.bin")
-    print("Loaded FastText model (300 dims)")
+    fasttext.util.reduce_model(ft, 150)
+    print("Loaded FastText model (reduced to 150 dims)")
 
     # Build embeddings and split into chunks under MAX_FILE_SIZE
     chunk: dict[str, list[float]] = {}

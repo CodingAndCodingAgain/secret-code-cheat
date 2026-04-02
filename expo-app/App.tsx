@@ -262,15 +262,23 @@ export default function App() {
               <View style={styles.sectionStripe} />
             </View>
             {culturalMatches.map((match, i) => (
-              <View key={i} style={styles.culturalCard}>
-                <View style={styles.culturalLevelBadge}>
-                  <Text style={styles.culturalLevel}>
-                    NIVEL {match.level}
+              <View key={i} style={styles.groupCard}>
+                <View style={styles.groupHeader}>
+                  <View style={styles.groupBadge}>
+                    <Text style={styles.groupBadgeText}>{match.level}</Text>
+                  </View>
+                  <Text style={styles.groupLabel}>
+                    {match.wordA} - {match.wordB}
                   </Text>
                 </View>
-                <Text style={styles.culturalPath}>
-                  {match.path.join("  \u203A  ")}
-                </Text>
+                <View style={styles.groupDivider} />
+                <Text style={styles.relatedLabel}>Ruta de conexion:</Text>
+                {match.path.map((word, j) => (
+                  <View key={j} style={styles.relatedWordRow}>
+                    <Text style={styles.relatedWordIndex}>{String(j + 1).padStart(2, "0")}</Text>
+                    <Text style={styles.relatedWord}>{word}</Text>
+                  </View>
+                ))}
               </View>
             ))}
           </View>
@@ -491,34 +499,6 @@ const styles = StyleSheet.create({
   },
   culturalSection: {
     marginBottom: 20,
-  },
-  culturalCard: {
-    backgroundColor: "#1a2535",
-    borderRadius: 2,
-    padding: 14,
-    marginBottom: 6,
-    borderLeftWidth: 3,
-    borderLeftColor: "#4a88cc",
-  },
-  culturalLevelBadge: {
-    backgroundColor: "#253548",
-    borderRadius: 2,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    alignSelf: "flex-start",
-    marginBottom: 8,
-  },
-  culturalLevel: {
-    fontSize: 10,
-    fontWeight: "900",
-    color: "#7ab0e0",
-    letterSpacing: 2,
-  },
-  culturalPath: {
-    fontSize: 15,
-    fontWeight: "500",
-    color: "#c0cce0",
-    letterSpacing: 1,
   },
   groupCard: {
     backgroundColor: "#1a2535",
