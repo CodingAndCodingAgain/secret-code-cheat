@@ -29,13 +29,21 @@ def download_conceptnet():
     print(f"Downloaded {CONCEPTNET_GZ}")
 
 
+ALLOWED_POS = {"n", "v"}
+
+
 def extract_spanish_word(uri: str) -> str | None:
-    """Extract a Spanish word from a ConceptNet URI like /c/es/palabra."""
+    """Extract a Spanish noun or verb from a ConceptNet URI like /c/es/palabra/n."""
     if not uri.startswith(SPANISH_PREFIX):
         return None
-    # Take the word part (after /c/es/), ignore any further slashes (POS tags etc.)
-    word = uri[len(SPANISH_PREFIX):].split("/")[0]
-    return word.replace("_", " ") if word else None
+    parts = uri[len(SPANISH_PREFIX):].split("/")
+    word = parts[0]
+    if not word:
+        return None
+    # If a POS tag is present, only keep nouns and verbs
+    if len(parts) >= 2 and parts[1] not in ALLOWED_POS:
+        return None
+    return word.replace("_", " ")
 
 
 def build_relation_map() -> dict[str, list[str]]:
