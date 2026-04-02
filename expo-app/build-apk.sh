@@ -3,6 +3,7 @@ set -euo pipefail
 
 export JAVA_HOME="/usr/lib/jvm/java-17-openjdk"
 export ANDROID_HOME="$HOME/.android"
+export ANDROID_SDK_ROOT="$HOME/.android"
 export PATH="$JAVA_HOME/bin:$ANDROID_HOME/platform-tools:$PATH"
 
 echo "Using JDK: $(java -version 2>&1 | head -1)"
