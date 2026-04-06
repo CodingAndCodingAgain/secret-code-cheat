@@ -10,7 +10,7 @@ A mobile app that helps you find related "secret code" words for the Spanish wor
 4. If the suggestions aren't helpful, tap "Not convinced" to see more
 
 Behind the scenes, the app uses:
-- **FastText embeddings** (300-dimensional) for semantic similarity
+- **FastText embeddings** (300-dimensional, we use half of them) for semantic similarity
 - **WordNet hypernyms** to find words that share a common category
 - **ConceptNet cultural relations** to capture associations beyond pure word-vector similarity
 
